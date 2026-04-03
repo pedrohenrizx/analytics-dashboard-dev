@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Entrar</title>
+  <meta name="description" content="Faça login ou registre-se para acessar o Dashboard Analytics." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.10.1/dist/full.min.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+
+    .auth-bg {
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 20% 50%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                  radial-gradient(ellipse at 80% 20%, rgba(168, 85, 247, 0.12) 0%, transparent 50%),
+                  radial-gradient(ellipse at 60% 80%, rgba(59, 130, 246, 0.10) 0%, transparent 50%),
+                  linear-gradient(135deg, #0f0f1a 0%, #111827 50%, #0a0a16 100%);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 25px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    .logo-glow {
+      filter: drop-shadow(0 0 20px rgba(99, 102, 241, 0.6));
+    }
+
+    .tab-custom {
+      position: relative;
+      cursor: pointer;
+      padding: 0.625rem 1.5rem;
+      font-weight: 500;
+      font-size: 0.875rem;
+      color: rgba(255,255,255,0.45);
+      transition: color 0.2s;
+      border-radius: 0.5rem;
+    }
+    .tab-custom.active {
+      color: #fff;
+      background: rgba(99, 102, 241, 0.2);
+    }
+    .tab-custom:hover:not(.active) { color: rgba(255,255,255,0.7); }
+
+    .btn-primary-custom {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.35);
+    }
+    .btn-primary-custom:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 28px rgba(99, 102, 241, 0.5);
+    }
+    .btn-primary-custom:active { transform: translateY(0); }
+
+    .input-custom {
+      background: rgba(255,255,255,0.05) !important;
+      border: 1px solid rgba(255,255,255,0.1) !important;
+      color: #fff !important;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-custom:focus {
+      border-color: rgba(99,102,241,0.6) !important;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.15) !important;
+      outline: none !important;
+    }
+    .input-custom::placeholder { color: rgba(255,255,255,0.25) !important; }
+
+    .alert-error-custom {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+      border-radius: 0.5rem;
+      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+    }
+    .alert-success-custom {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: #86efac;
+      border-radius: 0.5rem;
+      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+    }
+
+    .float-label {
+      animation: floatUp 0.4s ease forwards;
+    }
+    @keyframes floatUp {
+      from { opacity:0; transform: translateY(8px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    .loading-spinner { display: none; }
+    .loading-spinner.show { display: inline-block; }
+
+    /* Particle dots decoration */
+    .dot {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(99,102,241,0.25);
+      animation: pulseDot 4s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%,100% { transform: scale(1); opacity:0.25; }
+      50%      { transform: scale(1.4); opacity:0.5; }
+    }
+  </style>
+</head>
+<body class="auth-bg flex items-center justify-center p-4 relative overflow-hidden">
+
+  <!-- Decorative dots -->
+  <div class="dot w-2 h-2" style="top:15%; left:10%; animation-delay:0s;"></div>
+  <div class="dot w-3 h-3" style="top:70%; left:5%; animation-delay:1s;"></div>
+  <div class="dot w-2 h-2" style="top:30%; right:8%; animation-delay:2s;"></div>
+  <div class="dot w-4 h-4" style="bottom:20%; right:15%; animation-delay:0.5s;"></div>
+  <div class="dot w-2 h-2" style="bottom:40%; left:20%; animation-delay:1.5s;"></div>
+
+  <div class="glass-card rounded-2xl p-8 w-full max-w-sm float-label">
+
+    <!-- Logo / Brand -->
+    <div class="text-center mb-8">
+      <div class="logo-glow inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4"
+           style="background: linear-gradient(135deg,#6366f1,#8b5cf6);">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+      </div>
+      <h1 class="text-2xl font-bold text-white tracking-tight">Dashboard Analytics</h1>
+      <p class="text-sm mt-1" style="color:rgba(255,255,255,0.4);">Visualize seus dados em tempo real</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex bg-black/20 rounded-xl p-1 mb-6" id="tabs">
+      <button class="tab-custom active flex-1 text-center" id="tab-login" onclick="switchTab('login')">Entrar</button>
+      <button class="tab-custom flex-1 text-center" id="tab-register" onclick="switchTab('register')">Registrar</button>
+    </div>
+
+    <!-- Alert -->
+    <div id="alert-box" class="hidden mb-4 text-sm"></div>
+
+    <!-- Login Form -->
+    <form id="login-form" class="space-y-4" onsubmit="submitLogin(event)">
+      <div>
+        <label class="block text-xs font-medium mb-1.5" style="color:rgba(255,255,255,0.5);">Username</label>
+        <input id="login-username" type="text" placeholder="seu_usuario" autocomplete="username"
+               class="input input-custom w-full rounded-xl h-11 px-4 text-sm" required />
+      </div>
+      <div>
+        <label class="block text-xs font-medium mb-1.5" style="color:rgba(255,255,255,0.5);">Senha</label>
+        <input id="login-password" type="password" placeholder="••••••••" autocomplete="current-password"
+               class="input input-custom w-full rounded-xl h-11 px-4 text-sm" required />
+      </div>
+      <button id="login-btn" type="submit" class="btn btn-primary-custom w-full rounded-xl h-11 mt-2">
+        <span class="loading loading-spinner loading-sm loading-spinner" id="login-spinner"></span>
+        <span id="login-text">Entrar</span>
+      </button>
+    </form>
+
+    <!-- Register Form -->
+    <form id="register-form" class="space-y-4 hidden" onsubmit="submitRegister(event)">
+      <div>
+        <label class="block text-xs font-medium mb-1.5" style="color:rgba(255,255,255,0.5);">Username</label>
+        <input id="reg-username" type="text" placeholder="seu_usuario" autocomplete="username"
+               class="input input-custom w-full rounded-xl h-11 px-4 text-sm" required />
+      </div>
+      <div>
+        <label class="block text-xs font-medium mb-1.5" style="color:rgba(255,255,255,0.5);">Senha</label>
+        <input id="reg-password" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password"
+               class="input input-custom w-full rounded-xl h-11 px-4 text-sm" required />
+      </div>
+      <div>
+        <label class="block text-xs font-medium mb-1.5" style="color:rgba(255,255,255,0.5);">Confirmar Senha</label>
+        <input id="reg-confirm" type="password" placeholder="Repita a senha" autocomplete="new-password"
+               class="input input-custom w-full rounded-xl h-11 px-4 text-sm" required />
+      </div>
+      <button id="reg-btn" type="submit" class="btn btn-primary-custom w-full rounded-xl h-11 mt-2">
+        <span class="loading loading-spinner loading-sm loading-spinner" id="reg-spinner"></span>
+        <span id="reg-text">Criar conta</span>
+      </button>
+    </form>
+
+    <p class="text-center text-xs mt-6" style="color:rgba(255,255,255,0.2);">
+      © 2026 Dashboard Analytics
+    </p>
+  </div>
+
+  <script>
+    function switchTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('tab-login').classList.toggle('active', isLogin);
+      document.getElementById('tab-register').classList.toggle('active', !isLogin);
+      document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('register-form').classList.toggle('hidden', isLogin);
+      clearAlert();
+    }
+
+    function showAlert(msg, isError = true) {
+      const box = document.getElementById('alert-box');
+      box.className = isError ? 'alert-error-custom mb-4 text-sm' : 'alert-success-custom mb-4 text-sm';
+      box.textContent = msg;
+    }
+    function clearAlert() {
+      const box = document.getElementById('alert-box');
+      box.className = 'hidden mb-4 text-sm';
+      box.textContent = '';
+    }
+
+    function setLoading(form, loading) {
+      const prefix = form === 'login' ? 'login' : 'reg';
+      document.getElementById(`${prefix}-spinner`).classList.toggle('show', loading);
+      document.getElementById(`${prefix}-text`).textContent = loading
+        ? (form === 'login' ? 'Entrando...' : 'Criando conta...')
+        : (form === 'login' ? 'Entrar' : 'Criar conta');
+      document.getElementById(`${prefix}-btn`).disabled = loading;
+    }
+
+    async function submitLogin(e) {
+      e.preventDefault();
+      clearAlert();
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+      if (!username || !password) return showAlert('Preencha todos os campos.');
+      setLoading('login', true);
+      try {
+        const res = await fetch('/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (res.ok) { window.location.href = data.redirect; }
+        else { showAlert(data.error || 'Erro ao fazer login.'); }
+      } catch {
+        showAlert('Erro de conexão. Verifique o servidor.');
+      } finally { setLoading('login', false); }
+    }
+
+    async function submitRegister(e) {
+      e.preventDefault();
+      clearAlert();
+      const username = document.getElementById('reg-username').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const confirm  = document.getElementById('reg-confirm').value;
+      if (!username || !password || !confirm) return showAlert('Preencha todos os campos.');
+      if (password !== confirm) return showAlert('As senhas não coincidem.');
+      if (password.length < 6) return showAlert('Senha deve ter pelo menos 6 caracteres.');
+      setLoading('reg', true);
+      try {
+        const res = await fetch('/register', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (res.ok) { window.location.href = data.redirect; }
+        else { showAlert(data.error || 'Erro ao registrar.'); }
+      } catch {
+        showAlert('Erro de conexão. Verifique o servidor.');
+      } finally { setLoading('reg', false); }
+    }
+  </script>
+</body>
+</html>

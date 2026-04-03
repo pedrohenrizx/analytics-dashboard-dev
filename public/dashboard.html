@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Analytics</title>
+  <meta name="description" content="Dashboard interativo com gráficos de vendas, relatórios de atividade e tabelas de dados." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.10.1/dist/full.min.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+
+    body {
+      background: linear-gradient(135deg, #0f0f1a 0%, #111827 60%, #0a0a16 100%);
+      min-height: 100vh;
+    }
+
+    /* ─── Sidebar ─────────────────────────────────── */
+    .sidebar {
+      width: 240px;
+      min-height: 100vh;
+      background: rgba(255,255,255,0.03);
+      border-right: 1px solid rgba(255,255,255,0.07);
+      backdrop-filter: blur(16px);
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ─── Main content ────────────────────────────── */
+    .main-content { margin-left: 240px; padding: 2rem; }
+
+    /* ─── Cards ───────────────────────────────────── */
+    .card-custom {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card-custom:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+
+    /* ─── Stat Cards ──────────────────────────────── */
+    .stat-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 1rem;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: transform 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); }
+    .stat-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    /* ─── Badges ──────────────────────────────────── */
+    .badge-up   { background: rgba(34,197,94,0.15); color: #4ade80; }
+    .badge-down { background: rgba(239,68,68,0.15);  color: #f87171; }
+
+    /* ─── Table ───────────────────────────────────── */
+    .tbl th {
+      background: rgba(99,102,241,0.08);
+      color: rgba(255,255,255,0.5);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .tbl td {
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      color: rgba(255,255,255,0.8);
+      font-size: 0.875rem;
+      padding: 0.75rem 1rem;
+    }
+    .tbl tr:hover td { background: rgba(99,102,241,0.05); }
+
+    /* ─── Nav ─────────────────────────────────────── */
+    .nav-item {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.625rem 1rem;
+      border-radius: 0.625rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: rgba(255,255,255,0.45);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .nav-item:hover { color: #fff; background: rgba(255,255,255,0.06); }
+    .nav-item.active { color: #fff; background: rgba(99,102,241,0.2); }
+    .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    /* ─── Brand ───────────────────────────────────── */
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg,#6366f1,#8b5cf6);
+      display: flex; align-items: center; justify-content: center;
+      filter: drop-shadow(0 0 10px rgba(99,102,241,0.5));
+    }
+
+    /* ─── Animations ──────────────────────────────── */
+    .fade-in { animation: fadeIn 0.5s ease forwards; }
+    @keyframes fadeIn {
+      from { opacity:0; transform: translateY(10px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    /* ─── Scrollbar ───────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+
+    /* ─── Progress bar ────────────────────────────── */
+    .progress-bar {
+      height: 6px; border-radius: 3px;
+      background: rgba(255,255,255,0.07);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; border-radius: 3px;
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+      transition: width 1s ease;
+    }
+
+    /* ─── Pagination ──────────────────────────────── */
+    .pagBtn {
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      background: rgba(255,255,255,0.05);
+      color: rgba(255,255,255,0.5);
+      border: 1px solid rgba(255,255,255,0.08);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pagBtn:hover, .pagBtn.active {
+      background: rgba(99,102,241,0.2);
+      color: #fff;
+      border-color: rgba(99,102,241,0.4);
+    }
+    .pagBtn:disabled { opacity: 0.35; cursor: default; }
+
+    /* ─── Chart toggle ────────────────────────────── */
+    .chart-toggle {
+      padding: 0.375rem 0.875rem;
+      border-radius: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: rgba(255,255,255,0.4);
+      background: transparent;
+      border: 1px solid transparent;
+    }
+    .chart-toggle.active {
+      background: rgba(99,102,241,0.2);
+      color: #fff;
+      border-color: rgba(99,102,241,0.3);
+    }
+  </style>
+</head>
+
+<body class="text-white">
+
+  <!-- ─── Sidebar ──────────────────────────────────── -->
+  <aside class="sidebar">
+    <!-- Brand -->
+    <div class="flex items-center gap-3 px-4 py-5 border-b border-white/5">
+      <div class="brand-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+      </div>
+      <div>
+        <p class="text-sm font-700 text-white font-bold leading-none">Analytics</p>
+        <p class="text-xs mt-0.5" style="color:rgba(255,255,255,0.3);">Dashboard</p>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="flex-1 px-3 py-4 space-y-1">
+      <div class="nav-item active" onclick="scrollToSection('overview')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        Visão Geral
+      </div>
+      <div class="nav-item" onclick="scrollToSection('charts')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+        </svg>
+        Gráficos
+      </div>
+      <div class="nav-item" onclick="scrollToSection('activity')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+        </svg>
+        Atividade
+      </div>
+      <div class="nav-item" onclick="scrollToSection('table')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+        Relatório
+      </div>
+    </nav>
+
+    <!-- User info + Logout -->
+    <div class="px-3 pb-5 border-t border-white/5 pt-4">
+      <div class="flex items-center gap-3 mb-4 px-1">
+        <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs"
+             style="background: linear-gradient(135deg,#6366f1,#8b5cf6);" id="avatar-letter">?</div>
+        <div>
+          <p class="text-sm font-medium text-white leading-none" id="sidebar-username">Carregando...</p>
+          <p class="text-xs mt-0.5" style="color:rgba(255,255,255,0.3);">Usuário</p>
+        </div>
+      </div>
+      <button id="logout-btn" onclick="doLogout()"
+        class="w-full flex items-center gap-2 nav-item hover:bg-red-500/10 hover:text-red-400">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="w-4 h-4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+        </svg>
+        Sair
+      </button>
+    </div>
+  </aside>
+
+  <!-- ─── Main Content ─────────────────────────────── -->
+  <main class="main-content fade-in">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8" id="overview">
+      <div>
+        <h1 class="text-2xl font-bold text-white">Visão Geral</h1>
+        <p class="text-sm mt-1" style="color:rgba(255,255,255,0.35);" id="greeting">Bem-vindo ao seu dashboard</p>
+      </div>
+      <div class="text-right">
+        <p class="text-xs" style="color:rgba(255,255,255,0.3);" id="current-date"></p>
+      </div>
+    </div>
+
+    <!-- ─── Stat Cards Row ──────────────────────── -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(99,102,241,0.15);">💰</div>
+        <div class="flex-1">
+          <p class="text-xs font-medium" style="color:rgba(255,255,255,0.4);">Receita Total</p>
+          <p class="text-xl font-bold mt-0.5" id="stat-revenue">—</p>
+          <p class="text-xs mt-1 badge-up px-2 py-0.5 rounded-full inline-block" id="stat-revenue-badge"></p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(168,85,247,0.15);">📦</div>
+        <div class="flex-1">
+          <p class="text-xs font-medium" style="color:rgba(255,255,255,0.4);">Qtd. Vendida</p>
+          <p class="text-xl font-bold mt-0.5" id="stat-qty">—</p>
+          <p class="text-xs mt-1 badge-up px-2 py-0.5 rounded-full inline-block" id="stat-qty-badge"></p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(59,130,246,0.15);">📈</div>
+        <div class="flex-1">
+          <p class="text-xs font-medium" style="color:rgba(255,255,255,0.4);">Ticket Médio</p>
+          <p class="text-xl font-bold mt-0.5" id="stat-avg">—</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(34,197,94,0.15);">🏆</div>
+        <div class="flex-1">
+          <p class="text-xs font-medium" style="color:rgba(255,255,255,0.4);">Melhor Mês</p>
+          <p class="text-xl font-bold mt-0.5" id="stat-best">—</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─── Chart Section ───────────────────────── -->
+    <div class="card-custom mb-6 fade-in" id="charts">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-base font-semibold">Vendas — Últimos 12 Meses</h2>
+          <p class="text-xs mt-1" style="color:rgba(255,255,255,0.35);">Valor total em R$ por mês</p>
+        </div>
+        <div class="flex gap-2">
+          <button class="chart-toggle active" id="toggle-line" onclick="switchChart('line')">Linha</button>
+          <button class="chart-toggle" id="toggle-bar" onclick="switchChart('bar')">Barra</button>
+        </div>
+      </div>
+      <div style="height:300px;position:relative;">
+        <canvas id="salesChart"></canvas>
+      </div>
+    </div>
+
+    <!-- ─── Quantity Chart ──────────────────────── -->
+    <div class="card-custom mb-6 fade-in">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-base font-semibold">Quantidade Vendida por Mês</h2>
+          <p class="text-xs mt-1" style="color:rgba(255,255,255,0.35);">Unidades vendidas mensalmente</p>
+        </div>
+      </div>
+      <div style="height:220px;position:relative;">
+        <canvas id="qtyChart"></canvas>
+      </div>
+    </div>
+
+    <!-- ─── Activity Report ─────────────────────── -->
+    <div class="card-custom mb-6 fade-in" id="activity">
+      <h2 class="text-base font-semibold mb-5">Relatório de Atividade</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+        <div class="p-4 rounded-xl" style="background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.15);">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="text-lg">🔑</span>
+            <p class="text-xs font-semibold uppercase tracking-wider" style="color:rgba(255,255,255,0.4);">Acessos na sessão</p>
+          </div>
+          <p class="text-3xl font-bold" id="act-accesses">—</p>
+          <div class="progress-bar mt-3"><div class="progress-fill" id="bar-accesses" style="width:0%"></div></div>
+        </div>
+
+        <div class="p-4 rounded-xl" style="background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.15);">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="text-lg">⏱️</span>
+            <p class="text-xs font-semibold uppercase tracking-wider" style="color:rgba(255,255,255,0.4);">Tempo no site</p>
+          </div>
+          <p class="text-3xl font-bold" id="act-time">—</p>
+          <p class="text-xs mt-2" style="color:rgba(255,255,255,0.3);" id="act-login-time"></p>
+        </div>
+
+        <div class="p-4 rounded-xl" style="background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.15);">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="text-lg">👥</span>
+            <p class="text-xs font-semibold uppercase tracking-wider" style="color:rgba(255,255,255,0.4);">Total de usuários</p>
+          </div>
+          <p class="text-3xl font-bold" id="act-users">—</p>
+          <p class="text-xs mt-2" style="color:rgba(255,255,255,0.3);">Usuários cadastrados</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ─── Sales Table ─────────────────────────── -->
+    <div class="card-custom fade-in" id="table">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h2 class="text-base font-semibold">Relatório Detalhado de Vendas</h2>
+          <p class="text-xs mt-1" style="color:rgba(255,255,255,0.35);">Dados mês a mês</p>
+        </div>
+        <span class="text-xs px-3 py-1 rounded-full font-medium" id="table-count-badge"
+              style="background:rgba(99,102,241,0.15);color:#a5b4fc;"></span>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl" style="border:1px solid rgba(255,255,255,0.06);">
+        <table class="w-full tbl">
+          <thead>
+            <tr>
+              <th class="py-3 px-4 text-left">#</th>
+              <th class="py-3 px-4 text-left">Mês</th>
+              <th class="py-3 px-4 text-right">Valor (R$)</th>
+              <th class="py-3 px-4 text-right">Quantidade</th>
+              <th class="py-3 px-4 text-right">Ticket Médio</th>
+              <th class="py-3 px-4 text-center">Desempenho</th>
+            </tr>
+          </thead>
+          <tbody id="sales-tbody">
+            <tr><td colspan="6" class="text-center py-8 text-sm" style="color:rgba(255,255,255,0.3);">Carregando dados...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="flex items-center justify-between mt-4">
+        <p class="text-xs" style="color:rgba(255,255,255,0.3);" id="pagination-info"></p>
+        <div class="flex gap-2" id="pagination-btns"></div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <p class="text-center text-xs mt-8 mb-4" style="color:rgba(255,255,255,0.15);">
+      © 2026 Dashboard Analytics — Todos os direitos reservados
+    </p>
+
+  </main>
+
+  <script>
+    // ─── State ──────────────────────────────────────────────────────────────────
+    let salesData  = { labels: [], values: [], quantities: [], rows: [] };
+    let chartMode  = 'line';
+    let salesChart = null;
+    let qtyChart   = null;
+    const PAGE_SIZE = 5;
+    let currentPage= 1;
+    let activityInterval = null;
+    let activityData = null;
+
+    // ─── Init ───────────────────────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', async () => {
+      setCurrentDate();
+      await loadUser();
+      await loadSales();
+      await loadActivity();
+      // Refresh activity every 30s
+      activityInterval = setInterval(loadActivity, 30000);
+    });
+
+    function setCurrentDate() {
+      const now = new Date();
+      document.getElementById('current-date').textContent =
+        now.toLocaleDateString('pt-BR', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+    }
+
+    // ─── Auth ───────────────────────────────────────────────────────────────────
+    async function loadUser() {
+      try {
+        const res = await fetch('/api/me');
+        if (!res.ok) { window.location.href = '/login.html'; return; }
+        const data = await res.json();
+        document.getElementById('sidebar-username').textContent = data.username;
+        document.getElementById('avatar-letter').textContent = data.username[0].toUpperCase();
+        document.getElementById('greeting').textContent = `Olá, ${data.username}! Seja bem-vindo(a).`;
+      } catch { window.location.href = '/login.html'; }
+    }
+
+    async function doLogout() {
+      clearInterval(activityInterval);
+      const res = await fetch('/logout', { method: 'POST' });
+      const data = await res.json();
+      window.location.href = data.redirect || '/login.html';
+    }
+
+    // ─── Sales Data ─────────────────────────────────────────────────────────────
+    async function loadSales() {
+      try {
+        const res = await fetch('/api/sales');
+        if (!res.ok) { window.location.href = '/login.html'; return; }
+        salesData = await res.json();
+        if (!salesData.labels || salesData.labels.length === 0) {
+          document.getElementById('stat-revenue').textContent = 'Sem dados';
+          return;
+        }
+        renderStats();
+        renderSalesChart();
+        renderQtyChart();
+        renderTable();
+      } catch (e) { console.error('Erro ao carregar vendas:', e); }
+    }
+
+    function renderStats() {
+      const vals = salesData.values;
+      const qtys = salesData.quantities;
+      const total = vals.reduce((a, b) => a + b, 0);
+      const totalQty = qtys.reduce((a, b) => a + b, 0);
+      const avg = total / vals.length;
+      const maxIdx = vals.indexOf(Math.max(...vals));
+      const prev = vals[vals.length - 2] || 0;
+      const curr = vals[vals.length - 1] || 0;
+      const change = prev > 0 ? (((curr - prev) / prev) * 100).toFixed(1) : 0;
+
+      document.getElementById('stat-revenue').textContent = formatCurrency(total);
+      document.getElementById('stat-revenue-badge').textContent = `${change >= 0 ? '▲' : '▼'} ${Math.abs(change)}% vs mês ant.`;
+      document.getElementById('stat-revenue-badge').className = `text-xs mt-1 px-2 py-0.5 rounded-full inline-block ${change >= 0 ? 'badge-up' : 'badge-down'}`;
+
+      const qtyChange = qtys.length >= 2 ? (((qtys[qtys.length-1] - qtys[qtys.length-2]) / qtys[qtys.length-2]) * 100).toFixed(1) : 0;
+      document.getElementById('stat-qty').textContent = totalQty.toLocaleString('pt-BR') + ' un.';
+      document.getElementById('stat-qty-badge').textContent = `${qtyChange >= 0 ? '▲' : '▼'} ${Math.abs(qtyChange)}%`;
+      document.getElementById('stat-qty-badge').className = `text-xs mt-1 px-2 py-0.5 rounded-full inline-block ${qtyChange >= 0 ? 'badge-up' : 'badge-down'}`;
+
+      document.getElementById('stat-avg').textContent = formatCurrency(avg);
+      document.getElementById('stat-best').textContent = salesData.labels[maxIdx] || '—';
+    }
+
+    // ─── Charts ─────────────────────────────────────────────────────────────────
+    const CHART_COLORS = {
+      purple: '#8b5cf6',
+      indigo: '#6366f1',
+      blue:   '#3b82f6',
+    };
+
+    function buildGradient(ctx, color) {
+      const grad = ctx.createLinearGradient(0, 0, 0, 300);
+      grad.addColorStop(0, color + '55');
+      grad.addColorStop(1, color + '00');
+      return grad;
+    }
+
+    function chartDefaults() {
+      return {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: 'rgba(15,15,26,0.95)',
+            borderColor: 'rgba(99,102,241,0.3)',
+            borderWidth: 1,
+            titleColor: 'rgba(255,255,255,0.6)',
+            bodyColor: '#fff',
+            padding: 12,
+            cornerRadius: 8,
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: 'rgba(255,255,255,0.05)' },
+            ticks: { color: 'rgba(255,255,255,0.35)', font: { size: 11 } }
+          },
+          y: {
+            grid: { color: 'rgba(255,255,255,0.05)' },
+            ticks: { color: 'rgba(255,255,255,0.35)', font: { size: 11 },
+              callback: v => 'R$ ' + (v >= 1000 ? (v/1000).toFixed(0)+'k' : v)
+            }
+          }
+        }
+      };
+    }
+
+    function renderSalesChart() {
+      const ctx = document.getElementById('salesChart').getContext('2d');
+      if (salesChart) salesChart.destroy();
+
+      const grad = buildGradient(ctx, CHART_COLORS.indigo);
+
+      salesChart = new Chart(ctx, {
+        type: chartMode,
+        data: {
+          labels: salesData.labels,
+          datasets: [{
+            label: 'Vendas R$',
+            data: salesData.values,
+            borderColor: CHART_COLORS.indigo,
+            backgroundColor: chartMode === 'line' ? grad : 'rgba(99,102,241,0.6)',
+            borderWidth: 2.5,
+            tension: 0.4,
+            pointBackgroundColor: CHART_COLORS.indigo,
+            pointRadius: 4,
+            pointHoverRadius: 7,
+            fill: true,
+          }]
+        },
+        options: {
+          ...chartDefaults(),
+          plugins: {
+            ...chartDefaults().plugins,
+            tooltip: {
+              ...chartDefaults().plugins.tooltip,
+              callbacks: {
+                label: ctx => ' R$ ' + ctx.raw.toLocaleString('pt-BR', { minimumFractionDigits: 2 })
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderQtyChart() {
+      const ctx = document.getElementById('qtyChart').getContext('2d');
+      if (qtyChart) qtyChart.destroy();
+
+      const grad = buildGradient(ctx, CHART_COLORS.purple);
+
+      qtyChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: salesData.labels,
+          datasets: [{
+            label: 'Quantidade',
+            data: salesData.quantities,
+            backgroundColor: salesData.quantities.map((_, i) =>
+              `rgba(139,92,246,${0.4 + 0.5 * (i / salesData.quantities.length)})`
+            ),
+            borderColor: CHART_COLORS.purple,
+            borderWidth: 1.5,
+            borderRadius: 6,
+          }]
+        },
+        options: {
+          ...chartDefaults(),
+          scales: {
+            x: chartDefaults().scales.x,
+            y: {
+              grid: { color: 'rgba(255,255,255,0.05)' },
+              ticks: { color: 'rgba(255,255,255,0.35)', font: { size: 11 },
+                callback: v => v + ' un.'
+              }
+            }
+          },
+          plugins: {
+            ...chartDefaults().plugins,
+            tooltip: {
+              ...chartDefaults().plugins.tooltip,
+              callbacks: { label: ctx => ' ' + ctx.raw.toLocaleString('pt-BR') + ' unidades' }
+            }
+          }
+        }
+      });
+    }
+
+    function switchChart(mode) {
+      chartMode = mode;
+      document.getElementById('toggle-line').classList.toggle('active', mode === 'line');
+      document.getElementById('toggle-bar').classList.toggle('active', mode === 'bar');
+      renderSalesChart();
+    }
+
+    // ─── Table ───────────────────────────────────────────────────────────────────
+    function renderTable() {
+      const rows = salesData.rows;
+      const vals = salesData.values;
+      const maxVal = Math.max(...vals);
+      const total = rows.length;
+      const totalPages = Math.ceil(total / PAGE_SIZE);
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const pageRows = rows.slice(start, start + PAGE_SIZE);
+
+      document.getElementById('table-count-badge').textContent = `${total} registros`;
+      document.getElementById('pagination-info').textContent =
+        `Página ${currentPage} de ${totalPages}`;
+
+      const tbody = document.getElementById('sales-tbody');
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-sm" style="color:rgba(255,255,255,0.3);">Nenhum dado disponível</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = pageRows.map((row, i) => {
+        const idx = start + i + 1;
+        const d   = new Date(row.data);
+        const month = d.toLocaleString('pt-BR', { month: 'long', year: 'numeric' });
+        const valor = parseFloat(row.valor);
+        const qty   = parseInt(row.quantidade);
+        const ticket = qty > 0 ? valor / qty : 0;
+        const pct = maxVal > 0 ? ((valor / maxVal) * 100).toFixed(0) : 0;
+        return `
+          <tr>
+            <td class="px-4 py-3 text-sm" style="color:rgba(255,255,255,0.3);">${idx}</td>
+            <td class="px-4 py-3 font-medium" style="text-transform:capitalize;">${month}</td>
+            <td class="px-4 py-3 text-right font-semibold" style="color:#a5b4fc;">${formatCurrency(valor)}</td>
+            <td class="px-4 py-3 text-right">${qty.toLocaleString('pt-BR')}</td>
+            <td class="px-4 py-3 text-right text-sm" style="color:rgba(255,255,255,0.5);">${formatCurrency(ticket)}</td>
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2 justify-center">
+                <div class="progress-bar flex-1" style="max-width:80px;">
+                  <div class="progress-fill" style="width:${pct}%;"></div>
+                </div>
+                <span class="text-xs" style="color:rgba(255,255,255,0.4);">${pct}%</span>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+
+      // Pagination buttons
+      const paginationDiv = document.getElementById('pagination-btns');
+      let html = `<button class="pagBtn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹</button>`;
+      for (let p = 1; p <= totalPages; p++) {
+        html += `<button class="pagBtn ${p===currentPage?'active':''}" onclick="goPage(${p})">${p}</button>`;
+      }
+      html += `<button class="pagBtn" onclick="goPage(${currentPage+1})" ${currentPage===totalPages?'disabled':''}>›</button>`;
+      paginationDiv.innerHTML = html;
+    }
+
+    function goPage(p) {
+      const totalPages = Math.ceil(salesData.rows.length / PAGE_SIZE);
+      if (p < 1 || p > totalPages) return;
+      currentPage = p;
+      renderTable();
+    }
+
+    // ─── Activity ─────────────────────────────────────────────────────────────────
+    async function loadActivity() {
+      try {
+        const res = await fetch('/api/activity');
+        if (!res.ok) return;
+        activityData = await res.json();
+        renderActivity(activityData);
+      } catch (e) { console.error('Erro ao carregar atividade:', e); }
+    }
+
+    function renderActivity(data) {
+      document.getElementById('act-accesses').textContent = data.accessCount;
+      document.getElementById('act-time').textContent = formatTime(data.timeOnSite);
+      document.getElementById('act-users').textContent = data.totalUsers;
+      document.getElementById('act-login-time').textContent = 'Login às ' + data.loginTime;
+
+      // Animate progress bar (cap at 100%)
+      const pct = Math.min(data.accessCount * 10, 100);
+      setTimeout(() => {
+        document.getElementById('bar-accesses').style.width = pct + '%';
+      }, 200);
+    }
+
+    // ─── Helpers ──────────────────────────────────────────────────────────────────
+    function formatCurrency(v) {
+      return 'R$ ' + parseFloat(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatTime(seconds) {
+      if (seconds < 60) return seconds + 's';
+      if (seconds < 3600) return Math.floor(seconds / 60) + 'min ' + (seconds % 60) + 's';
+      const h = Math.floor(seconds / 3600);
+      const m = Math.floor((seconds % 3600) / 60);
+      return `${h}h ${m}min`;
+    }
+
+    function scrollToSection(id) {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+    }
+  </script>
+</body>
+</html>
